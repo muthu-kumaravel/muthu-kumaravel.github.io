@@ -1,13 +1,15 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { portfolioData } from './data/portfolioData';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { photography } from './data/photography';
+import { deepDivesBySlug } from './data/deepDives';
+import { profile } from './data/profile';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { BentoGrid } from './components/BentoGrid';
+import { DeepDivesSection } from './components/DeepDivesSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { ExperienceModal } from './components/ExperienceModal';
 import { ProjectsCatalog } from './components/ProjectsCatalog';
-import { EngineeringLogs } from './components/EngineeringLogs';
-import { LogModal } from './components/LogModal';
 import { Gallery } from './components/Gallery';
 import { Lightbox } from './components/Lightbox';
 import { AboutSection } from './components/AboutSection';
@@ -16,15 +18,29 @@ import { ConnectModal } from './components/ConnectModal';
 import { ResumeModal } from './components/ResumeModal';
 import { Toast } from './components/ui/Toast';
 import { Footer } from './components/Footer';
-import { SpatialCanvas } from './components/3d/SpatialCanvas';
-import { HardwareWalkthroughHUD } from './components/3d/HardwareWalkthroughHUD';
-import { hardwareWalkthroughStages } from './data/hardwareWalkthroughData';
+import { CelestialBackground } from './components/ui/CelestialBackground';
+import { ResumePage } from './pages/ResumePage';
+import { DeepDivesIndexPage } from './pages/DeepDivesIndexPage';
+import { DeepDiveDetailPage } from './pages/DeepDiveDetailPage';
+import { AboutPage } from './pages/AboutPage';
+import { PhotographyPage } from './pages/PhotographyPage';
+
+const TechnicalExhibition = lazy(() => import('./components/3d/TechnicalExhibition'));
+
+function normalizePath(pathname) {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '') || '/';
+}
 
 export default function App() {
+  const [currentPath, setCurrentPath] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const redirectPath = params.get('p');
+    if (redirectPath) return normalizePath(redirectPath);
+    return normalizePath(window.location.pathname);
+  });
   const [activeSection, setActiveSection] = useState('overview');
-  const [walkthroughMode, setWalkthroughMode] = useState(false);
-  const [walkthroughStage, setWalkthroughStage] = useState('tokenization');
-  const [selectedLog, setSelectedLog] = useState(null);
+  const [exhibitionOpen, setExhibitionOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -40,212 +56,275 @@ export default function App() {
     setTimeout(() => setToastVisible(false), 2500);
   }, []);
 
-  const scrollToSection = useCallback((sectionId) => {
-    setActiveSection(sectionId);
-    if (walkthroughMode) {
-      setWalkthroughMode(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const redirectPath = params.get('p');
+    if (redirectPath) {
+      const normalized = normalizePath(redirectPath);
+      window.history.replaceState(null, '', normalized + window.location.hash);
     }
-    window.location.hash = sectionId;
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [walkthroughMode]);
 
-  // Global Keyboard Listener for Cmd+K, Blueprint Mode (B), and Walkthrough Stage Keys
+    const handlePopState = () => {
+      setCurrentPath(normalizePath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    const base = profile.personal.name;
+    if (currentPath === '/resume') {
+      document.title = `Resume — ${base}`;
+    } else if (currentPath === '/deep-dives') {
+      document.title = `Technical Deep Dives — ${base}`;
+    } else if (currentPath.startsWith('/deep-dives/')) {
+      const slug = currentPath.replace('/deep-dives/', '');
+      const dive = deepDivesBySlug[slug];
+      document.title = dive ? `${dive.shortTitle} — ${base}` : `Technical Deep Dives — ${base}`;
+    } else if (currentPath === '/photography') {
+      document.title = `Photography — ${base}`;
+    } else if (currentPath === '/about') {
+      document.title = `About — ${base}`;
+    } else {
+      document.title = `${base} — ${profile.personal.role}`;
+    }
+  }, [currentPath]);
+
+  const navigateRoute = useCallback(
+    (target) => {
+      if (exhibitionOpen) setExhibitionOpen(false);
+      const [rawPath, hashPart] = target.split('#');
+      const nextPath = normalizePath(rawPath || '/');
+      const nextUrl = hashPart ? `${nextPath}#${hashPart}` : nextPath;
+
+      if (nextPath !== currentPath) {
+        window.history.pushState(null, '', nextUrl);
+        setCurrentPath(nextPath);
+      } else if (hashPart) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+
+      setTimeout(() => {
+        if (hashPart) {
+          const el = document.getElementById(hashPart);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth' });
+            return;
+          }
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 60);
+    },
+    [currentPath, exhibitionOpen]
+  );
+
+  const scrollToSection = useCallback(
+    (sectionId) => {
+      setActiveSection(sectionId);
+      if (exhibitionOpen) setExhibitionOpen(false);
+
+      if (currentPath !== '/') {
+        navigateRoute(`/#${sectionId}`);
+        return;
+      }
+
+      window.history.replaceState(null, '', `/#${sectionId}`);
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    },
+    [currentPath, navigateRoute, exhibitionOpen]
+  );
+
+  // Global Keyboard Shortcuts: Cmd/Ctrl+K (Search) and B (3D Technical Exhibition)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Don't trigger hotkeys when typing in input/textarea
       if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCmdKOpen((prev) => !prev);
         return;
       }
 
-      if (e.key === 'b' || e.key === 'B') {
+      if ((e.key === 'b' || e.key === 'B') && !exhibitionOpen) {
         e.preventDefault();
-        setWalkthroughMode((prev) => !prev);
-        return;
-      }
-
-      if (e.key === 'Escape' && walkthroughMode) {
-        e.preventDefault();
-        setWalkthroughMode(false);
-        return;
-      }
-
-      if (walkthroughMode && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-        e.preventDefault();
-        const currentIdx = hardwareWalkthroughStages.findIndex((s) => s.id === walkthroughStage);
-        if (e.key === 'ArrowRight') {
-          const nextIdx = (currentIdx + 1) % hardwareWalkthroughStages.length;
-          setWalkthroughStage(hardwareWalkthroughStages[nextIdx].id);
-        } else {
-          const prevIdx = (currentIdx - 1 + hardwareWalkthroughStages.length) % hardwareWalkthroughStages.length;
-          setWalkthroughStage(hardwareWalkthroughStages[prevIdx].id);
-        }
+        setExhibitionOpen(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [walkthroughMode, walkthroughStage]);
+  }, [exhibitionOpen]);
 
-  // Enhanced Intersection Observer / Scroll Spy with bottom-of-page trigger
+  // Home Scroll Spy (strictly follows top-to-bottom section order without gaps)
   useEffect(() => {
-    if (walkthroughMode) return;
-    const sections = ['overview', 'experience', 'projects', 'logs', 'gallery', 'about'];
-    
+    if (exhibitionOpen || currentPath !== '/') return;
+    const sections = ['overview', 'deep-dives', 'experience', 'projects', 'gallery', 'about'];
+
     const handleScroll = () => {
-      if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 60) {
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 60) {
         setActiveSection('about');
         return;
       }
 
-      const scrollPos = window.scrollY + 220;
-      for (const sectionId of sections) {
-        const el = document.getElementById(sectionId);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(sectionId);
-            break;
-          }
+      let matched = 'overview';
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const el = document.getElementById(sections[i]);
+        if (el && el.getBoundingClientRect().top <= 260) {
+          matched = sections[i];
+          break;
         }
       }
+      setActiveSection(matched);
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [walkthroughMode]);
+  }, [exhibitionOpen, currentPath]);
 
-  // Handle URL hash on initial load
   useEffect(() => {
+    if (currentPath !== '/') return;
     const hash = window.location.hash.replace('#', '');
     if (hash) {
       const timer = setTimeout(() => {
-        scrollToSection(hash);
-      }, 100);
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
       return () => clearTimeout(timer);
     }
-  }, [scrollToSection]);
-
-  const handleOpenLog = (logId) => {
-    const log = portfolioData.logs.find(l => l.id === logId);
-    if (log) {
-      setSelectedLog(log);
-    }
-  };
+  }, [currentPath]);
 
   const handleOpenLightbox = (index) => {
     setLightboxIndex(index);
     setLightboxOpen(true);
   };
 
-  return (
-    <div className="bg-black text-apple-text min-h-screen font-sans selection:bg-blue-500/30 selection:text-white relative overflow-x-hidden">
-      {/* Master Atmospheric 3D WebGL Ambient Background */}
-      <SpatialCanvas 
-        walkthroughMode={walkthroughMode}
-        walkthroughStage={walkthroughStage}
-      />
-
-      {/* Floating Apple Frosted Dock Header (Hidden in Walkthrough Mode) */}
-      {!walkthroughMode && (
-        <Header
-          activeSection={activeSection}
-          onNavigate={scrollToSection}
-          onOpenCmdK={() => setCmdKOpen(true)}
+  const renderPageContent = () => {
+    if (currentPath === '/resume') {
+      return <ResumePage onNavigateRoute={navigateRoute} />;
+    }
+    if (currentPath === '/deep-dives') {
+      return <DeepDivesIndexPage onNavigateRoute={navigateRoute} />;
+    }
+    if (currentPath.startsWith('/deep-dives/')) {
+      const slug = currentPath.replace('/deep-dives/', '');
+      if (deepDivesBySlug[slug]) {
+        return <DeepDiveDetailPage slug={slug} onNavigateRoute={navigateRoute} />;
+      }
+      return <DeepDivesIndexPage onNavigateRoute={navigateRoute} />;
+    }
+    if (currentPath === '/about') {
+      return (
+        <AboutPage
+          onNavigateRoute={navigateRoute}
           onOpenConnect={() => setConnectModalOpen(true)}
           onOpenResume={() => setResumeModalOpen(true)}
-          onOpenWalkthrough={() => setWalkthroughMode(true)}
         />
-      )}
+      );
+    }
+    if (currentPath === '/photography') {
+      return <PhotographyPage onNavigateRoute={navigateRoute} onOpenLightbox={handleOpenLightbox} />;
+    }
 
-      {/* Interactive 3D Hardware Walkthrough HUD */}
-      {walkthroughMode && (
-        <HardwareWalkthroughHUD
-          activeStageId={walkthroughStage}
-          onSelectStage={setWalkthroughStage}
-          onClose={() => setWalkthroughMode(false)}
-        />
-      )}
-
-      {/* Main Single-Page App Sections (Smoothly Faded Out in Walkthrough Mode) */}
-      <main 
-        id="main-content" 
-        className={`relative z-10 flex flex-col transition-all duration-700 ${
-          walkthroughMode ? 'opacity-0 pointer-events-none scale-95' : 'opacity-100'
-        }`}
-      >
-        <Hero 
-          onNavigate={scrollToSection} 
+    return (
+      <>
+        <Hero
+          onNavigateRoute={navigateRoute}
           onOpenConnect={() => setConnectModalOpen(true)}
           onOpenResume={() => setResumeModalOpen(true)}
-          onOpenWalkthrough={() => setWalkthroughMode(true)}
+          onOpenExhibition={() => setExhibitionOpen(true)}
           onCopySuccess={showToast}
         />
         <BentoGrid />
+        <DeepDivesSection onNavigateRoute={navigateRoute} />
         <ExperienceSection onSelectJob={setSelectedJob} />
-        <ProjectsCatalog />
-        <EngineeringLogs onOpenLog={handleOpenLog} />
+        <ProjectsCatalog onNavigateRoute={navigateRoute} />
         <Gallery onOpenLightbox={handleOpenLightbox} />
-        <AboutSection 
+        <AboutSection
           onOpenConnect={() => setConnectModalOpen(true)}
           onOpenResume={() => setResumeModalOpen(true)}
+          onNavigateRoute={navigateRoute}
         />
-      </main>
+      </>
+    );
+  };
 
-      {/* Apple Minimalist Footer */}
-      {!walkthroughMode && <Footer onOpenConnect={() => setConnectModalOpen(true)} />}
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="bg-[#02040a] text-apple-text min-h-screen font-sans selection:bg-blue-500/30 selection:text-white relative overflow-x-hidden">
+        {/* Layer 1: Subtle Persistent Celestial Atmosphere */}
+        <CelestialBackground />
 
-      {/* Modals & Overlays */}
-      <ExperienceModal
-        job={selectedJob}
-        onClose={() => setSelectedJob(null)}
-      />
+        {/* Navigation Dock */}
+        {!exhibitionOpen && (
+          <Header
+            activeSection={activeSection}
+            currentPath={currentPath}
+            onNavigate={scrollToSection}
+            onNavigateRoute={navigateRoute}
+            onOpenCmdK={() => setCmdKOpen(true)}
+            onOpenConnect={() => setConnectModalOpen(true)}
+            onOpenResume={() => setResumeModalOpen(true)}
+            onOpenExhibition={() => setExhibitionOpen(true)}
+          />
+        )}
 
-      <LogModal
-        log={selectedLog}
-        onClose={() => setSelectedLog(null)}
-      />
+        {/* Layer 2: Calm Professional Portfolio Content */}
+        <main id="main-content" className="relative z-10 flex flex-col">
+          {renderPageContent()}
+        </main>
 
-      {lightboxOpen && (
-        <Lightbox
-          images={portfolioData.photography}
-          initialIndex={lightboxIndex}
-          onClose={() => setLightboxOpen(false)}
+        {/* Minimalist Footer */}
+        {!exhibitionOpen && <Footer onOpenConnect={() => setConnectModalOpen(true)} />}
+
+        {/* Layer 3: Dedicated Interactive 3D Technical Exhibition (Lazy-Loaded) */}
+        {exhibitionOpen && (
+          <Suspense fallback={null}>
+            <TechnicalExhibition
+              isOpen={exhibitionOpen}
+              onClose={() => setExhibitionOpen(false)}
+            />
+          </Suspense>
+        )}
+
+        {/* Modals & Overlays */}
+        <ExperienceModal job={selectedJob} onClose={() => setSelectedJob(null)} />
+
+        {lightboxOpen && (
+          <Lightbox
+            images={photography}
+            initialIndex={lightboxIndex}
+            onClose={() => setLightboxOpen(false)}
+          />
+        )}
+
+        <CommandPalette
+          isOpen={cmdKOpen}
+          onClose={() => setCmdKOpen(false)}
+          onNavigate={scrollToSection}
+          onNavigateRoute={navigateRoute}
+          onSelectJob={setSelectedJob}
+          onOpenResume={() => setResumeModalOpen(true)}
+          onOpenConnect={() => setConnectModalOpen(true)}
+          onOpenExhibition={() => setExhibitionOpen(true)}
         />
-      )}
 
-      <CommandPalette
-        isOpen={cmdKOpen}
-        onClose={() => setCmdKOpen(false)}
-        onNavigate={scrollToSection}
-        onOpenLog={handleOpenLog}
-        onSelectJob={setSelectedJob}
-        onOpenResume={() => setResumeModalOpen(true)}
-        onOpenConnect={() => setConnectModalOpen(true)}
-      />
+        <ConnectModal
+          isOpen={connectModalOpen}
+          onClose={() => setConnectModalOpen(false)}
+          onCopySuccess={showToast}
+        />
 
-      <ConnectModal
-        isOpen={connectModalOpen}
-        onClose={() => setConnectModalOpen(false)}
-        onCopySuccess={showToast}
-      />
+        <ResumeModal
+          isOpen={resumeModalOpen}
+          onClose={() => setResumeModalOpen(false)}
+          onNavigateRoute={navigateRoute}
+        />
 
-      <ResumeModal
-        isOpen={resumeModalOpen}
-        onClose={() => setResumeModalOpen(false)}
-      />
-
-      {/* Apple Frosted Glass Toast Notification */}
-      <Toast
-        message={toastMessage}
-        isVisible={toastVisible}
-      />
-    </div>
+        <Toast message={toastMessage} isVisible={toastVisible} />
+      </div>
+    </MotionConfig>
   );
 }

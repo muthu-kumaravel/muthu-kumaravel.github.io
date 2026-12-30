@@ -1,14 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, ArrowRight } from 'lucide-react';
-import { portfolioData } from '../data/portfolioData';
+import { experience } from '../data/experience';
 import { Badge } from './ui/Badge';
 import { SpotlightCard } from './ui/SpotlightCard';
 import { CompanyLogo } from './ui/CompanyLogo';
 
 export function ExperienceSection({ onSelectJob }) {
-  const { experience } = portfolioData;
-
   return (
     <section id="experience" className="py-24 px-4 sm:px-6 max-w-5xl mx-auto relative">
       <div className="text-center max-w-3xl mx-auto mb-16">
@@ -16,10 +14,10 @@ export function ExperienceSection({ onSelectJob }) {
           CAREER TRAJECTORY
         </Badge>
         <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-4">
-          Professional Journey
+          Professional Experience
         </h2>
         <p className="text-base sm:text-lg text-zinc-400 font-light">
-          Leading high-impact AI infrastructure architecture, supercluster engineering, and strategic enterprise engagements.
+          7+ years across hyperscale AI infrastructure, enterprise GenAI/CV delivery, and low-level accelerator kernel engineering.
         </p>
       </div>
 
@@ -29,11 +27,10 @@ export function ExperienceSection({ onSelectJob }) {
             key={job.id}
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
+            viewport={{ once: true, margin: '-50px' }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
             className="relative pl-4 sm:pl-10 group min-w-0"
           >
-            {/* Glowing Timeline Node Dot */}
             <div className="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-black border-2 border-blue-500 group-hover:bg-blue-400 group-hover:shadow-[0_0_12px_#3b82f6] transition-all z-10" />
 
             <SpotlightCard
@@ -43,7 +40,6 @@ export function ExperienceSection({ onSelectJob }) {
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
                 <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
-                  {/* Resilient Company Logo Component */}
                   <CompanyLogo domain={job.domain} company={job.company} className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 mt-1 sm:mt-0" />
 
                   <div className="min-w-0 flex-1">
@@ -76,7 +72,6 @@ export function ExperienceSection({ onSelectJob }) {
                 {job.summary}
               </p>
 
-              {/* Key Bullet Highlights */}
               <ul className="space-y-2 mb-5 sm:mb-6">
                 {job.highlights.slice(0, 2).map((highlight, hIdx) => (
                   <li key={hIdx} className="flex items-start gap-2 sm:gap-2.5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
@@ -86,9 +81,8 @@ export function ExperienceSection({ onSelectJob }) {
                 ))}
               </ul>
 
-              {/* View Deep-Dive CTA */}
               <div className="flex items-center text-[11px] sm:text-xs font-mono font-semibold text-blue-400 group-hover:text-blue-300 transition-colors">
-                <span>VIEW ARCHITECTURE SPECS</span>
+                <span>VIEW FULL ROLE DETAILS</span>
                 <ArrowRight size={13} className="ml-1.5 group-hover:translate-x-1 transition-transform shrink-0" />
               </div>
             </SpotlightCard>

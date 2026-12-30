@@ -1,74 +1,46 @@
-# Muthu Kumaravel — Portfolio
+# Muthukumaravel Muthuraman — Portfolio
 
-An Apple-grade, high-performance portfolio website built for a **GenAI & Machine Learning Architect**. Designed with the visual fidelity of Apple's product sites and GitHub's dark aesthetic, featuring an interactive bento grid of expertise, career timeline with deep-dive specs, filterable project directory, technical case studies with empirical training logs, and an optical photography gallery.
+Portfolio for **Muthukumaravel Muthuraman** — **AI Systems Architect & Customer-Facing Engineer** with 7+ years of experience building and optimizing ML systems, from low-level GPU kernel engineering to hyperscale TPU/GPU infrastructure, accelerator-optimized inference, and multimodal AI serving.
 
 ---
 
-## 1. Key Features
+## 1. Key Features & Architecture
 
-- **Apple Product Site Aesthetics:**
-  - SF Pro / Inter typography scale, gradient mask headlines, frosted glass floating pill dock (`backdrop-blur-2xl`).
-  - Specular edge highlights, ambient glow meshes, and smooth spring physics transitions.
-- **Architectural Pillars Bento Grid:**
-  - Mouse-tracking radial cursor lighting across 5 core areas: AI Infrastructure & Distributed Training, GenAI & Autonomous Agents, High-Throughput Computer Vision, HPC & Kernel Optimization, and Technical Pre-Sales & Strategy.
-- **Interactive Career Timeline:**
-  - Experience timeline featuring Google (GCP), Quantiphi, MulticoreWare, and ValueLabs with modal deep-dives.
-- **Filterable Systems & Deployments Directory:**
-  - Categorized projects catalog with live category filter pills (GenAI & Agents, Computer Vision, HPC & Kernel, Cloud Strategy, RecSys & Sim, Pre-Sales & Strategy).
-- **Technical Case Studies & Engineering Logs:**
-  - Technical reports with empirical training benchmark tables and architectural post-mortems.
-- **Optical & Sensory Gallery (Photography):**
-  - Responsive masonry grid with hover EXIF camera HUD (Camera, Lens, Aperture, Shutter, ISO) and swipe-enabled Lightbox.
-- **Spotlight Command Palette (`⌘K`):**
-  - Instant keyboard search across sections, projects, case studies, and technical skills.
-- **GitHub Pages Ready:**
-  - Client-side static build with resilient relative asset paths for custom domains and subpaths.
+- **Apple-Inspired Dark Interface:** Inter / SF-style typography, frosted glass navigation dock (`backdrop-blur-2xl`), radial ambient lighting, Spotlight/Tilt bento cards, and Framer Motion transitions with `prefers-reduced-motion` support.
+- **Multi-Route SPA with Static GitHub Pages Entries:**
+  - `/` — Overview, Architectural Pillars Bento Grid, Featured Deep Dives, Career Timeline, Selected Systems & Workloads, Visual Photography Gallery, and Persona/Foundations.
+  - `/resume` — Full printable executive resume with a searchable/filterable 10-category skills taxonomy, experience details, education, certifications, and workshops.
+  - `/deep-dives` — Case study index, Systems Engineering & Edge CV spotlight (AMD ROCm RPP, MIVisionX, Jetson Nano, DeepStream), and an illustrative Synthetic Training-Time & Storage Overhead Calculator.
+  - `/deep-dives/tpu-v6e-moe-pretraining` — Multi-model pre-training, Qwen3.5-35B-A3B & Kimi K2.5 text-backbone MaxText compatibility, Pallas kernels, profiling, and tiered Lustre/GCS orchestration on TPU v6e (Trillium).
+  - `/deep-dives/tpu-gpu-scaled-inference` — Selected TPU BF16 inference optimization POCs and GKE multimodal GPU burst serving.
+  - `/deep-dives/billing-slm-agentic-workflow` — Stateful LangGraph multi-LoRA dispute resolution with Microsoft Phi-3-medium-128k, NVIDIA NIM, TensorRT-LLM, and FP8 quantization/batching optimizations.
+  - `/about` & `/photography` — Direct routes for persona/skills and personal photography archive with EXIF HUD and swipe lightbox.
+- **Quick Resume Modal & Spotlight Search (`⌘K` / `Ctrl+K`):** Instant access to a concise executive CV view, print/PDF export, and full keyboard command navigation.
 
 ---
 
 ## 2. Tech Stack
 
-- **Framework:** React 19 + Vite
-- **Styling:** Tailwind CSS (Custom Apple dark design tokens)
-- **Motion & Interactions:** Framer Motion (spring physics, layout transitions, exit animations)
-- **Icons:** Lucide React
-- **Deployment:** `gh-pages` / GitHub Actions
+- **Framework:** React 19 + Vite 7
+- **Styling:** Tailwind CSS
+- **Animations & 3D:** Framer Motion, Three.js (conceptual pipeline backdrop), Lucide React
+- **Deployment Target:** Static `dist/` build for GitHub Pages (`gh-pages`)
 
 ---
 
-## 3. Quick Start
+## 3. Local Development & Validation
 
-### Installation
 ```bash
-# Clone the repository
-git clone https://github.com/muthu-kumaravel/muthu-kumaravel.github.io.git
-cd muthu-kumaravel.github.io
-
 # Install dependencies
 npm install
-```
 
-### Local Development
-```bash
+# Run local dev server
 npm run dev
-```
-Open `http://localhost:5173` in your browser.
 
-### Production Build & Linting
-```bash
+# Lint and build production bundle
 npm run lint
 npm run build
+
+# Preview production build locally
 npm run preview
 ```
-
----
-
-## 4. Deployment to GitHub Pages
-
-This project is configured to deploy directly to GitHub Pages:
-
-```bash
-npm run deploy
-```
-
-This runs `vite build` and deploys the generated `dist/` directory to the `gh-pages` branch.

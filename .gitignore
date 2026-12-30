@@ -12,3 +12,7 @@ build
 .env
 .vscode
 
+# Private Specification & Resume (Do not commit or publish)
+PORTFOLIO_IMPLEMENTATION_SPEC_APPROVED.md
+Resume_Confidentiality_Updated(3).docx
+
