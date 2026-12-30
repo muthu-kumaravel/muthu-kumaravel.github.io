@@ -23,7 +23,7 @@ Portfolio for **Muthukumaravel Muthuraman** — **AI Systems Architect & Custome
 
 - **Framework:** React 19 + Vite 7
 - **Styling:** Tailwind CSS
-- **Animations & 3D:** Framer Motion, Three.js (conceptual pipeline backdrop), Lucide React
+- **Animations & 3D:** Framer Motion, Layer 1 subtle `CelestialBackground` atmosphere, and a dedicated lazy-loaded Layer 3 `TechnicalExhibition` (Three.js conceptual visualisations), Lucide React
 - **Deployment Target:** Static `dist/` build for GitHub Pages (`gh-pages`)
 
 ---
