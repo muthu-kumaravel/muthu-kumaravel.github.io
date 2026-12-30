@@ -69,15 +69,37 @@ function githubPagesStaticRoutes() {
         const routeDir = path.join(distDir, route.path);
         fs.mkdirSync(routeDir, { recursive: true });
         const canonical = `https://muthu-kumaravel.github.io/${route.path}`;
+        const safeTitle = escapeHtml(route.title);
+        const safeDesc = escapeHtml(route.description);
         const html = baseHtml
-          .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(route.title)}</title>`)
+          .replace(/<title>.*?<\/title>/, `<title>${safeTitle}</title>`)
           .replace(
             /<meta name="description" content="[^"]*"\s*\/>/,
-            `<meta name="description" content="${escapeHtml(route.description)}" />`
+            `<meta name="description" content="${safeDesc}" />`
           )
           .replace(
             /<link rel="canonical" href="[^"]*"\s*\/>/,
             `<link rel="canonical" href="${canonical}" />`
+          )
+          .replace(
+            /<meta property="og:url" content="[^"]*"\s*\/>/,
+            `<meta property="og:url" content="${canonical}" />`
+          )
+          .replace(
+            /<meta property="og:title" content="[^"]*"\s*\/>/,
+            `<meta property="og:title" content="${safeTitle}" />`
+          )
+          .replace(
+            /<meta property="og:description" content="[^"]*"\s*\/>/,
+            `<meta property="og:description" content="${safeDesc}" />`
+          )
+          .replace(
+            /<meta name="twitter:title" content="[^"]*"\s*\/>/,
+            `<meta name="twitter:title" content="${safeTitle}" />`
+          )
+          .replace(
+            /<meta name="twitter:description" content="[^"]*"\s*\/>/,
+            `<meta name="twitter:description" content="${safeDesc}" />`
           );
         fs.writeFileSync(path.join(routeDir, 'index.html'), html, 'utf8');
       }

@@ -154,7 +154,7 @@ export function ResumeModal({ isOpen, onClose, onNavigateRoute }) {
                 </p>
 
                 <ul className="space-y-1.5 pt-1">
-                  {job.highlights.slice(0, job.id === 'google' ? 4 : job.id === 'quantiphi' ? 4 : 3).map((h, i) => (
+                  {job.highlights.slice(0, job.id === 'google' ? 5 : job.id === 'quantiphi' ? 5 : 3).map((h, i) => (
                     <li key={i} className="flex items-start gap-2 text-xs text-zinc-400 leading-relaxed">
                       <span className="w-1 h-1 rounded-full bg-blue-400 mt-1.5 shrink-0" />
                       <span>{h}</span>
@@ -188,7 +188,7 @@ export function ResumeModal({ isOpen, onClose, onNavigateRoute }) {
         {/* Workshops Summary */}
         <div>
           <h3 className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3 flex items-center gap-2">
-            <Award size={14} className="text-purple-400" /> Enterprise Architecture Workshops (15+ Led)
+            <Award size={14} className="text-purple-400" /> 15+ Enterprise Workshops &amp; Enablement
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {workshops.map((ws) => (

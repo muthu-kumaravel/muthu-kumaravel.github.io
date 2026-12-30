@@ -264,7 +264,7 @@ export function ResumePage({ onNavigateRoute }) {
         {/* Enterprise Workshops Summary */}
         <section className="space-y-3">
           <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-400 print:text-zinc-700 flex items-center gap-2">
-            <Presentation size={14} className="text-purple-400 print:text-purple-800" /> Enterprise Workshops &amp; Enablement (15+ Sessions Led)
+            <Presentation size={14} className="text-purple-400 print:text-purple-800" /> 15+ Enterprise Workshops &amp; Enablement
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {workshops.map((ws) => (
