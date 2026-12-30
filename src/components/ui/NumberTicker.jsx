@@ -1,19 +1,25 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useInView } from 'framer-motion';
 
-export function NumberTicker({ value, className = "" }) {
+export function NumberTicker({ value, className = '' }) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  const isInView = useInView(ref, { once: true, margin: '-50px' });
   const [displayValue, setDisplayValue] = useState(value);
 
   useEffect(() => {
     if (!isInView) return;
 
-    // Parse numeric value and suffix/prefix
-    const match = value.match(/([\d,.]+)/);
-    if (!match) {
+    // Respect prefers-reduced-motion accessibility preference & avoid animating ranges
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || /[–-]/.test(value)) {
       return;
     }
+
+    const match = value.match(/([\d,.]+)/);
+    if (!match) return;
 
     const rawNumStr = match[0].replace(/,/g, '');
     const targetNum = parseFloat(rawNumStr);
@@ -23,25 +29,20 @@ export function NumberTicker({ value, className = "" }) {
     const isFloat = rawNumStr.includes('.');
     const decimals = isFloat ? rawNumStr.split('.')[1].length : 0;
 
-    let start = 0;
-    const duration = 1200; // ms
+    const duration = 700;
     const startTime = performance.now();
     let animationFrameId;
 
     const updateCounter = (currentTime) => {
       const elapsed = currentTime - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      
-      // Apple easeOutExpo curve
       const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      const current = start + (targetNum - start) * easeProgress;
+      const current = targetNum * easeProgress;
 
-      let formattedCurrent;
-      if (decimals > 0) {
-        formattedCurrent = current.toFixed(decimals);
-      } else {
-        formattedCurrent = Math.floor(current).toLocaleString('en-US');
-      }
+      const formattedCurrent =
+        decimals > 0
+          ? current.toFixed(decimals)
+          : Math.round(current).toLocaleString('en-US');
 
       setDisplayValue(`${prefix}${formattedCurrent}${suffix}`);
 

@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { portfolioData } from '../data/portfolioData';
+import { ArrowRight } from 'lucide-react';
+import { systemsCatalog } from '../data/deepDives';
 import { Badge } from './ui/Badge';
 import { SpotlightCard } from './ui/SpotlightCard';
 import { sound } from '../utils/audioEngine';
 
-export function ProjectsCatalog() {
-  const { projects } = portfolioData;
-  const categories = projects.map(p => p.category);
+export function ProjectsCatalog({ onNavigateRoute }) {
+  const categories = systemsCatalog.map((p) => p.category);
   const [activeCategory, setActiveCategory] = useState(categories[0]);
 
-  const activeGroup = projects.find(p => p.category === activeCategory) || projects[0];
+  const activeGroup = systemsCatalog.find((p) => p.category === activeCategory) || systemsCatalog[0];
 
   const handleCategorySelect = (cat) => {
     sound.playClick();
@@ -21,13 +21,13 @@ export function ProjectsCatalog() {
     <section id="projects" className="py-24 px-4 sm:px-6 max-w-6xl mx-auto relative">
       <div className="text-center max-w-3xl mx-auto mb-16">
         <Badge variant="blue" size="md" dot={true} className="mb-4">
-          SYSTEMS & DEPLOYMENTS
+          SYSTEMS &amp; DEPLOYMENTS
         </Badge>
         <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-4">
-          Production Projects
+          Selected Systems &amp; Workloads
         </h2>
         <p className="text-base sm:text-lg text-zinc-300 font-light">
-          A catalog of 24 real-world architectures, agentic pipelines, kernel optimizations, and cloud deployments.
+          Production engineering, accelerator enablement, computer vision pipelines, and hybrid cloud deployments grounded in the audited resume.
         </p>
       </div>
 
@@ -38,6 +38,7 @@ export function ProjectsCatalog() {
           return (
             <button
               key={cat}
+              type="button"
               onClick={() => handleCategorySelect(cat)}
               className={`relative px-4 sm:px-5 py-2.5 rounded-full text-xs font-semibold transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 isSelected ? 'text-black' : 'text-zinc-400 hover:text-white bg-white/5 border border-white/5'
@@ -47,7 +48,7 @@ export function ProjectsCatalog() {
                 <motion.span
                   layoutId="projectCategoryPill"
                   className="absolute inset-0 bg-white rounded-full shadow-[0_0_20px_rgba(255,255,255,0.4)]"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
               <span className="relative z-10">{cat}</span>
@@ -56,11 +57,8 @@ export function ProjectsCatalog() {
         })}
       </div>
 
-      {/* Projects Grid with Smooth Animations */}
-      <motion.div
-        layout
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-      >
+      {/* Systems Grid */}
+      <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <AnimatePresence mode="popLayout">
           {activeGroup.items.map((project, index) => (
             <motion.div
@@ -73,17 +71,26 @@ export function ProjectsCatalog() {
               className="flex flex-col"
             >
               <SpotlightCard
-                className="p-6 sm:p-7 h-full flex flex-col justify-between border-white/10 hover:border-blue-500/30 transition-all group"
+                onClick={
+                  project.deepDiveRoute && onNavigateRoute
+                    ? () => {
+                        sound.playClick();
+                        onNavigateRoute(project.deepDiveRoute);
+                      }
+                    : undefined
+                }
+                className={`p-6 sm:p-7 h-full flex flex-col justify-between border-white/10 hover:border-blue-500/30 transition-all group ${
+                  project.deepDiveRoute ? 'cursor-pointer' : ''
+                }`}
                 spotlightColor="rgba(59, 130, 246, 0.12)"
               >
                 <div>
-                  {/* Top Bar: Metric Chip */}
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[10px] font-mono font-semibold">
+                    <span className="px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/20 text-[10px] font-mono font-semibold">
                       {project.metrics}
                     </span>
                     <span className="text-[10px] font-mono text-zinc-500">
-                      SYS-0{index + 1}
+                      0{index + 1}
                     </span>
                   </div>
 
@@ -96,16 +103,23 @@ export function ProjectsCatalog() {
                   </p>
                 </div>
 
-                {/* Tech Tags */}
-                <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/5">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2 py-0.5 text-[11px] font-mono rounded bg-white/[0.04] text-zinc-300 border border-white/5"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+                <div className="space-y-3 pt-4 border-t border-white/5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-0.5 text-[11px] font-mono rounded bg-white/[0.04] text-zinc-300 border border-white/5"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  {project.deepDiveRoute && (
+                    <div className="flex items-center text-[11px] font-mono font-semibold text-blue-400 group-hover:text-blue-300">
+                      <span>VIEW CASE STUDY</span>
+                      <ArrowRight size={12} className="ml-1.5 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  )}
                 </div>
               </SpotlightCard>
             </motion.div>

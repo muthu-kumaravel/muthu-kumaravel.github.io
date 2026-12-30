@@ -1,0 +1,15 @@
+export const photography = [
+  { id: "p1", src: "/images/DSC_0081.jpg", alt: "Sunset silhouettes", category: "Nature", location: "Coastline", camera: "Nikon D750", aperture: "f/2.8", shutter: "1/500s", iso: "100" },
+  { id: "p2", src: "/images/DSC_0312.jpg", alt: "Mountain ridge", category: "Landscape", location: "Highlands", camera: "Nikon D750", aperture: "f/4.0", shutter: "1/320s", iso: "200" },
+  { id: "p3", src: "/images/DSC_0338.jpg", alt: "Forest trails", category: "Nature", location: "Western Ghats", camera: "Nikon D750", aperture: "f/3.5", shutter: "1/250s", iso: "160" },
+  { id: "p4", src: "/images/IMG_5369.JPG", alt: "Street geometry", category: "Urban", location: "Chennai", camera: "iPhone 15 Pro", aperture: "f/1.78", shutter: "1/120s", iso: "80" },
+  { id: "p5", src: "/images/IMG_6193.JPG", alt: "Golden hour glow", category: "Landscape", location: "Bangalore", camera: "iPhone 15 Pro", aperture: "f/2.2", shutter: "1/200s", iso: "64" },
+  { id: "p6", src: "/images/IMG_7900.JPG", alt: "Coastal waves", category: "Nature", location: "Surf Coast", camera: "iPhone 15 Pro", aperture: "f/1.8", shutter: "1/800s", iso: "50" },
+  { id: "p7", src: "/images/IMG_8084.JPG", alt: "Night city lights", category: "Urban", location: "Metropolis", camera: "iPhone 15 Pro", aperture: "f/1.78", shutter: "1/40s", iso: "400" },
+  { id: "p8", src: "/images/JAI_2231.jpg", alt: "Heritage architecture", category: "Architecture", location: "Jaipur", camera: "Nikon Z6 II", aperture: "f/5.6", shutter: "1/400s", iso: "100" },
+  { id: "p9", src: "/images/JAI_2287.JPG", alt: "Palace corridors", category: "Architecture", location: "Jaipur", camera: "Nikon Z6 II", aperture: "f/4.0", shutter: "1/200s", iso: "125" },
+  { id: "p10", src: "/images/JAI_2302.jpg", alt: "Ancient stonework", category: "Architecture", location: "Jaipur", camera: "Nikon Z6 II", aperture: "f/5.0", shutter: "1/320s", iso: "100" },
+  { id: "p11", src: "/images/JAI_2460.jpg", alt: "Fortress ramparts", category: "Architecture", location: "Rajasthan", camera: "Nikon Z6 II", aperture: "f/8.0", shutter: "1/640s", iso: "100" },
+  { id: "p12", src: "/images/JAI_2466.jpg", alt: "Desert horizon", category: "Landscape", location: "Thar", camera: "Nikon Z6 II", aperture: "f/6.3", shutter: "1/500s", iso: "100" },
+  { id: "p13", src: "/images/JAI_2973.JPG", alt: "Artisan crafts", category: "Culture", location: "India", camera: "Nikon Z6 II", aperture: "f/2.8", shutter: "1/160s", iso: "250" },
+];
